@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horario de Talleres</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .schedule-grid {
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        }
+        .activity-card {
+            position: relative;
+        }
+        .info-button, .audio-button {
+            transition: all 0.2s ease-in-out;
+            opacity: 0;
+            position: absolute;
+            right: 1.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+        }
+        .info-button {
+            right: 4.5rem;
+        }
+        .activity-card:hover .info-button,
+        .activity-card:hover .audio-button {
+            opacity: 1;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.75);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            max-width: 500px;
+            text-align: center;
+            position: relative;
+        }
+
+        /* --- Estilos para impresión --- */
+        @media print {
+            body {
+                background-color: #fff; /* Fondo blanco para ahorrar tinta */
+                color: #000;
+            }
+            .info-button, .audio-button, .modal-overlay, header p {
+                display: none !important; /* Oculta los botones y el modal */
+            }
+            .schedule-grid {
+                grid-template-columns: 1fr; /* Una sola columna para una mejor lectura */
+            }
+            .container {
+                box-shadow: none; /* Elimina la sombra para impresión */
+                padding: 0;
+            }
+            .activity-card {
+                border: 1px solid #ccc; /* Añade un borde sutil para cada actividad */
+                margin-bottom: 0.5rem;
+            }
+            .activity-card:hover {
+                transform: none; /* Deshabilita el efecto de escala en la impresión */
+            }
+        }
+        /* --- Fin de estilos de impresión --- */
+    </style>
+</head>
+<body class="bg-gray-100 p-4 sm:p-8 flex items-center justify-center min-h-screen">
+    <div class="container mx-auto p-4 bg-white rounded-3xl shadow-2xl max-w-7xl">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-blue-900 leading-tight tracking-wider">
+                <span class="bg-clip-text text-transparent bg-gradient-to-r from-purple-500 to-indigo-600">Horario Semanal de Talleres</span>
+            </h1>
+            <p class="mt-4 text-xl text-gray-600">
+                ¡Una semana llena de creatividad, aprendizaje y diversión! Haz clic en ✨ para más detalles.
+            </p>
+        </header>
+
+        <main class="schedule-grid grid gap-6">
+
+            <!-- Lunes -->
+            <div class="bg-gradient-to-br from-blue-50 to-blue-200 rounded-2xl p-6 shadow-lg transform hover:scale-105 transition-transform duration-300">
+                <h2 class="text-2xl font-bold text-blue-800 mb-4 text-center">Lunes</h2>
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-blue-500 activity-card">
+                        <span class="text-3xl">🤝</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">8:30 - 9:00</p>
+                            <h3 class="font-semibold text-blue-700">Asamblea</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Asamblea')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Asamblea')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-blue-500 activity-card">
+                        <span class="text-3xl">👕</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">9:00 - 9:30</p>
+                            <h3 class="font-semibold text-blue-700">Listos para Brillar</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Listos para Brillar')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Listos para Brillar')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-blue-500 activity-card">
+                        <span class="text-3xl">🏃‍♀️</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">9:30 - 10:00</p>
+                            <h3 class="font-semibold text-blue-700">Explora y Muévete</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Explora y Muévete')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Explora y Muévete')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-blue-500 activity-card">
+                        <span class="text-3xl">🍎</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">10:00 - 10:30</p>
+                            <h3 class="font-semibold text-blue-700">La aventura de los alimentos</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('La aventura de los alimentos')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('La aventura de los alimentos')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-blue-500 activity-card">
+                        <span class="text-3xl">🍽️</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">10:30 - 11:00</p>
+                            <h3 class="font-semibold text-blue-700">Yo me Organizo</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Yo me Organizo')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Yo me Organizo')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-blue-500 activity-card">
+                        <span class="text-3xl">🥛🍞</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">11:00 - 11:30</p>
+                            <h3 class="font-semibold text-blue-700">Desayuno y Acción</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Desayuno y Acción')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Desayuno y Acción')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-blue-500 activity-card">
+                        <span class="text-3xl">🌳🤸</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">11:30 - 12:00</p>
+                            <h3 class="font-semibold text-blue-700">Recreo</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Recreo')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Recreo')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-blue-500 activity-card">
+                        <span class="text-3xl">👐🏺</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">12:00 - 12:30</p>
+                            <h3 class="font-semibold text-blue-700">Arcilla en acción</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Arcilla en acción')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Arcilla en acción')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-blue-500 activity-card">
+                        <span class="text-3xl">👐🏺</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">12:30 - 13:00</p>
+                            <h3 class="font-semibold text-blue-700">Arcilla en acción</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Arcilla en acción')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Arcilla en acción')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-blue-500 activity-card">
+                        <span class="text-3xl">👐🏺</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">13:00 - 13:30</p>
+                            <h3 class="font-semibold text-blue-700">Arcilla en acción</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Arcilla en acción')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Arcilla en acción')">🔊</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Martes -->
+            <div class="bg-gradient-to-br from-green-50 to-green-200 rounded-2xl p-6 shadow-lg transform hover:scale-105 transition-transform duration-300">
+                <h2 class="text-2xl font-bold text-green-800 mb-4 text-center">Martes</h2>
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-green-500 activity-card">
+                        <span class="text-3xl">🤝</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">8:30 - 9:00</p>
+                            <h3 class="font-semibold text-green-700">Asamblea</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Asamblea')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Asamblea')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-green-500 activity-card">
+                        <span class="text-3xl">💰</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">9:00 - 10:00</p>
+                            <h3 class="font-semibold text-green-700">Misión Monedero</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Misión Monedero')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Misión Monedero')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-green-500 activity-card">
+                        <span class="text-3xl">🧑‍🍳</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">10:00 - 10:30</p>
+                            <h3 class="font-semibold text-green-700">Chef por un día</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Chef por un día')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Chef por un día')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-green-500 activity-card">
+                        <span class="text-3xl">🍽️</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">10:30 - 11:00</p>
+                            <h3 class="font-semibold text-green-700">Yo me Organizo</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Yo me Organizo')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Yo me Organizo')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-green-500 activity-card">
+                        <span class="text-3xl">🥛🍞</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">11:00 - 11:30</p>
+                            <h3 class="font-semibold text-green-700">Desayuno y Acción</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Desayuno y Acción')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Desayuno y Acción')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-green-500 activity-card">
+                        <span class="text-3xl">🌳🤸</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">11:30 - 12:00</p>
+                            <h3 class="font-semibold text-green-700">Recreo</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Recreo')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Recreo')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-green-500 activity-card">
+                        <span class="text-3xl">👐🏺</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">12:00 - 13:30</p>
+                            <h3 class="font-semibold text-green-700">Arcilla en Acción</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Arcilla en Acción')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Arcilla en Acción')">🔊</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Miércoles -->
+            <div class="bg-gradient-to-br from-purple-50 to-purple-200 rounded-2xl p-6 shadow-lg transform hover:scale-105 transition-transform duration-300">
+                <h2 class="text-2xl font-bold text-purple-800 mb-4 text-center">Miércoles</h2>
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-purple-500 activity-card">
+                        <span class="text-3xl">🤝</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">8:30 - 9:00</p>
+                            <h3 class="font-semibold text-purple-700">Asamblea</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Asamblea')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Asamblea')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-purple-500 activity-card">
+                        <span class="text-3xl">👐🏺</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">9:00 - 10:30</p>
+                            <h3 class="font-semibold text-purple-700">Arcilla en Acción</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Arcilla en Acción')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Arcilla en Acción')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-purple-500 activity-card">
+                        <span class="text-3xl">🍽️</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">10:30 - 11:00</p>
+                            <h3 class="font-semibold text-purple-700">Yo me Organizo</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Yo me Organizo')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Yo me Organizo')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-purple-500 activity-card">
+                        <span class="text-3xl">🌳🤸</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">11:30 - 12:00</p>
+                            <h3 class="font-semibold text-purple-700">Recreo</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Recreo')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Recreo')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-purple-500 activity-card">
+                        <span class="text-3xl">🩷</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">12:00 - 12:30</p>
+                            <h3 class="font-semibold text-purple-700">Las Voces de Mis Emociones</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Las Voces de Mis Emociones')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Las Voces de Mis Emociones')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-purple-500 activity-card">
+                        <span class="text-3xl">🫂</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">12:30 - 13:00</p>
+                            <h3 class="font-semibold text-purple-700">El Arte de Relacionarme</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('El Arte de Relacionarme')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('El Arte de Relacionarme')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-purple-500 activity-card">
+                        <span class="text-3xl">📖</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">13:00 - 13:30</p>
+                            <h3 class="font-semibold text-purple-700">Lectura en Modo Ocio</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Lectura en Modo Ocio')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Lectura en Modo Ocio')">🔊</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jueves -->
+            <div class="bg-gradient-to-br from-yellow-50 to-yellow-200 rounded-2xl p-6 shadow-lg transform hover:scale-105 transition-transform duration-300">
+                <h2 class="text-2xl font-bold text-yellow-800 mb-4 text-center">Jueves</h2>
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-yellow-500 activity-card">
+                        <span class="text-3xl">🤝</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">8:30 - 9:00</p>
+                            <h3 class="font-semibold text-yellow-700">Asamblea</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Asamblea')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Asamblea')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-yellow-500 activity-card">
+                        <span class="text-3xl">🔎</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">9:00 - 9:30</p>
+                            <h3 class="font-semibold text-yellow-700">Conocimiento de sí mismo</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Conocimiento de sí mismo')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Conocimiento de sí mismo')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-yellow-500 activity-card">
+                        <span class="text-3xl">👐🏺</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">9:30 - 10:30</p>
+                            <h3 class="font-semibold text-yellow-700">Arcilla en Acción</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Arcilla en Acción')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Arcilla en Acción')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-yellow-500 activity-card">
+                        <span class="text-3xl">🍽️</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">10:30 - 11:00</p>
+                            <h3 class="font-semibold text-yellow-700">Yo me Organizo</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Yo me Organizo')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Yo me Organizo')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-yellow-500 activity-card">
+                        <span class="text-3xl">🥛🍞</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">11:00 - 11:30</p>
+                            <h3 class="font-semibold text-yellow-700">Desayuno y Acción</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Desayuno y Acción')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Desayuno y Acción')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-yellow-500 activity-card">
+                        <span class="text-3xl">🌳🤸</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">11:30 - 12:00</p>
+                            <h3 class="font-semibold text-yellow-700">Recreo</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Recreo')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Recreo')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-yellow-500 activity-card">
+                        <span class="text-3xl">🚦</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">12:00 - 12:30</p>
+                            <h3 class="font-semibold text-yellow-700">Normas que salvan</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Normas que salvan')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Normas que salvan')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-yellow-500 activity-card">
+                        <span class="text-3xl">🏙️🚦</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">12:30 - 13:30</p>
+                            <h3 class="font-semibold text-yellow-700">Dominando la Ciudad</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Dominando la Ciudad')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Dominando la Ciudad')">🔊</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Viernes -->
+            <div class="bg-gradient-to-br from-pink-50 to-pink-200 rounded-2xl p-6 shadow-lg transform hover:scale-105 transition-transform duration-300">
+                <h2 class="text-2xl font-bold text-pink-800 mb-4 text-center">Viernes</h2>
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-pink-500 activity-card">
+                        <span class="text-3xl">🤝</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">8:30 - 9:00</p>
+                            <h3 class="font-semibold text-pink-700">Asamblea</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Asamblea')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Asamblea')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-pink-500 activity-card">
+                        <span class="text-3xl">🧹</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">9:00 - 9:30</p>
+                            <h3 class="font-semibold text-pink-700">Mi Casa a Punto</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Mi Casa a Punto')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Mi Casa a Punto')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-pink-500 activity-card">
+                        <span class="text-3xl">🏋️‍♂️</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">9:30 - 10:00</p>
+                            <h3 class="font-semibold text-pink-700">Deporte</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Deporte')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Deporte')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-pink-500 activity-card">
+                        <span class="text-3xl">🌻</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">10:00 - 10:30</p>
+                            <h3 class="font-semibold text-pink-700">El Rincón del Huerto y la Calma</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('El Rincón del Huerto y la Calma')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('El Rincón del Huerto y la Calma')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-pink-500 activity-card">
+                        <span class="text-3xl">🍽️</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">10:30 - 11:00</p>
+                            <h3 class="font-semibold text-pink-700">Yo me Organizo</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Yo me Organizo')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Yo me Organizo')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-pink-500 activity-card">
+                        <span class="text-3xl">🥛🍞</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">11:00 - 11:30</p>
+                            <h3 class="font-semibold text-pink-700">Desayuno y Acción</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Desayuno y Acción')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Desayuno y Acción')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-pink-500 activity-card">
+                        <span class="text-3xl">👐🏺</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">11:30 - 13:00</p>
+                            <h3 class="font-semibold text-pink-700">Arcilla en Acción</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Arcilla en Acción')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Arcilla en Acción')">🔊</button>
+                    </div>
+                    <div class="flex items-center space-x-4 bg-white p-3 rounded-xl shadow-md border-l-4 border-pink-500 activity-card">
+                        <span class="text-3xl">🧘</span>
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">13:00 - 13:30</p>
+                            <h3 class="font-semibold text-pink-700">Espacio de Ocio y Bienestar</h3>
+                        </div>
+                        <button class="info-button p-1 rounded-full bg-yellow-400 hover:bg-yellow-500" onclick="generateDescription('Espacio de Ocio y Bienestar')">✨</button>
+                        <button class="audio-button p-1 rounded-full bg-blue-400 hover:bg-blue-500" onclick="speakDescription('Espacio de Ocio y Bienestar')">🔊</button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Modal para la descripción -->
+    <div id="descriptionModal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 id="modalTitle" class="text-2xl font-bold text-gray-800 mb-4"></h2>
+            <p id="modalDescription" class="text-gray-700"></p>
+            <div class="mt-4">
+                <button onclick="closeModal()" class="px-4 py-2 bg-blue-500 text-white rounded-lg shadow-md hover:bg-blue-600 transition-colors">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script de lógica -->
+    <script>
+        // URL del endpoint de la API de Gemini
+        const API_URL_TEXT = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=';
+        const API_URL_AUDIO = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=';
+
+        const modal = document.getElementById('descriptionModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalDescription = document.getElementById('modalDescription');
+
+        const descriptionsCache = {}; // Caché para almacenar las descripciones generadas
+
+        // Función para mostrar el modal
+        function showModal(title, description) {
+            modalTitle.textContent = title;
+            modalDescription.textContent = description;
+            modal.style.display = 'flex';
+        }
+
+        // Función para cerrar el modal
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+        
+        // Función para construir el prompt basado en la actividad
+        function getPromptForActivity(activityName) {
+            switch (activityName) {
+                case 'Asamblea':
+                    return `Describe en una sola oración y de forma creativa la actividad de Asamblea para niños. Haz que suene como un momento divertido y de bienvenida al día.`;
+                case 'Listos para Brillar':
+                    return `Crea una descripción creativa y corta para niños sobre la actividad "Listos para Brillar". La actividad trata sobre higiene, aseo y vestimenta. Haz que suene divertido y motivador. El resultado debe ser una sola oración.`;
+                case 'Explora y Muévete':
+                    return `Crea una descripción creativa y corta para niños sobre la actividad "Explora y Muévete". La actividad trata sobre el tiempo, las horas, desplazamientos habituales, orientación espacial y temporal y movilidad en general. Haz que suene como una aventura. El resultado debe ser una sola oración.`;
+                case 'La aventura de los alimentos':
+                    return `Crea una descripción creativa y corta para niños sobre la actividad "La aventura de los alimentos". La actividad trata sobre alimentación y nutrición, tipos de alimentos (sólidos, líquidos), y dietas. Haz que suene como una aventura. El resultado debe ser una sola oración.`;
+                case 'Yo me Organizo':
+                    return `Crea una descripción creativa y corta para niños sobre la actividad "Yo me Organizo". La actividad trata sobre poner el mantel y las cosas necesarias para desayunar. Haz que suene como una tarea divertida. El resultado debe ser una sola oración.`;
+                case 'Desayuno y Acción':
+                    return `Crea una descripción creativa y corta para niños sobre la actividad "Desayuno y Acción". La actividad trata sobre comer en un ambiente de amigos, hablar relajadamente y limpiar sus platos. Haz que suene como un momento agradable. El resultado debe ser una sola oración.`;
+                case 'Recreo':
+                    return `Describe en una sola oración y de forma creativa la actividad de 'Recreo' para niños. Menciona la diversión en el parque, jugando con amigos y usando su imaginación.`;
+                case 'Arcilla en acción':
+                case 'Arcilla en Acción':
+                    return `Describe en una sola oración y de forma creativa la actividad de 'Arcilla en Acción'. Céntrate en la magia de usar sus manos para crear cualquier cosa que imaginen.`;
+                case 'Misión Monedero':
+                    return `Crea una descripción creativa y corta para niños sobre la actividad "Misión Monedero". La actividad trata sobre cómo comprar, conocer la moneda, tipos de tiendas, productos y el dinero necesario. Haz que suene como una misión emocionante. El resultado debe ser una sola oración.`;
+                case 'Chef por un día':
+                    return `Crea una descripción creativa y corta para niños sobre la actividad "Chef por un día". La actividad trata sobre manipular alimentos, cocinar y usar cubiertos. Haz que suene divertido y práctico. El resultado debe ser una sola oración.`;
+                case 'Las Voces de Mis Emociones':
+                    return `Crea una descripción creativa y corta para niños sobre la actividad "Las Voces de Mis Emociones". La actividad trata sobre conocer las diferentes emociones. Haz que suene como un viaje de autodescubrimiento. El resultado debe ser una sola oración.`;
+                case 'El Arte de Relacionarme':
+                    return `Crea una descripción creativa y corta para niños sobre la actividad "El Arte de Relacionarme". La actividad trata sobre habilidades sociales básicas, normas de cortesía y conductas adecuadas en distintos entornos. El resultado debe ser una sola oración.`;
+                case 'Lectura en Modo Ocio':
+                    return `Crea una descripción creativa y corta para niños sobre la actividad "Lectura en Modo Ocio". La actividad trata sobre leer y dedicar tiempo a escuchar o leer libros sobre sus intereses. Haz que suene como un momento de relajación y diversión. El resultado debe ser una sola oración.`;
+                case 'Conocimiento de sí mismo':
+                    return `Crea una descripción creativa y corta para niños sobre la actividad "Conocimiento de sí mismo". La actividad trata sobre intereses, preferencias, sensaciones, percepciones, imagen corporal y estado de ánimo. Haz que suene como una aventura de descubrimiento personal. El resultado debe ser una sola oración.`;
+                case 'Normas que salvan':
+                    return `Crea una descripción creativa y corta para niños sobre la actividad "Normas que salvan". La actividad trata sobre normas básicas de seguridad vial, uso de transportes y medidas de seguridad. El resultado debe ser una sola oración.`;
+                case 'Dominando la Ciudad':
+                    return `Crea una descripción creativa y corta para niños sobre la actividad "Dominando la Ciudad". La actividad trata sobre reconocer los medios de transporte más habituales, su uso básico y funcional para moverse por la ciudad. El resultado debe ser una sola oración.`;
+                case 'Mi Casa a Punto':
+                    return `Crea una descripción creativa y corta para niños sobre la actividad "Mi Casa a Punto". La actividad trata sobre ordenar, barrer, planchar, hacer la cama y limpiar el polvo. Haz que suene como un trabajo en equipo divertido. El resultado debe ser una sola oración.`;
+                case 'Deporte':
+                    return `Describe en una sola oración y de forma creativa la actividad de 'Deporte'. Céntrate en la diversión de correr, saltar y jugar para ser fuertes y saludables.`;
+                case 'El Rincón del Huerto y la Calma':
+                    return `Crea una descripción creativa y corta para niños sobre la actividad "El Rincón del Huerto y la Calma". La actividad trata sobre plantar vegetales, regar y recoger, y también sobre encontrar la calma. El resultado debe ser una sola oración.`;
+                case 'Espacio de Ocio y Bienestar':
+                    return `Crea una descripción creativa y corta para niños sobre la actividad "Espacio de Ocio y Bienestar". La actividad trata sobre usar el tiempo libre para relajarse y hacer lo que más les gusta. El resultado debe ser una sola oración.`;
+                default:
+                    return `Describe de forma creativa la actividad de ${activityName} en menos de 50 palabras. No menciones el título de la actividad en la respuesta. Enfócate en la emoción y la diversión que los niños sentirán al realizarla.`;
+            }
+        }
+
+        // Función para generar una descripción de la actividad usando la API de Gemini
+        async function generateDescription(activityName) {
+            if (descriptionsCache[activityName]) {
+                showModal(activityName, descriptionsCache[activityName]);
+                return;
+            }
+
+            showModal(activityName, 'Generando descripción... ✨');
+
+            try {
+                const prompt = getPromptForActivity(activityName);
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }]
+                };
+
+                const response = await fetch(API_URL_TEXT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Error en la solicitud a la API: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                const description = result?.candidates?.[0]?.content?.parts?.[0]?.text || 'No se pudo generar una descripción. Inténtalo de nuevo.';
+                
+                descriptionsCache[activityName] = description;
+                showModal(activityName, description);
+
+            } catch (error) {
+                console.error("Error al generar descripción:", error);
+                showModal(activityName, 'Ocurrió un error. Por favor, inténtalo de nuevo más tarde.');
+            }
+        }
+
+        // Función para convertir audio PCM a un archivo WAV
+        function pcmToWav(pcmData, sampleRate) {
+            const buffer = new ArrayBuffer(44 + pcmData.length * 2);
+            const view = new DataView(buffer);
+
+            let offset = 0;
+
+            function writeString(str) {
+                for (let i = 0; i < str.length; i++) {
+                    view.setUint8(offset + i, str.charCodeAt(i));
+                }
+                offset += str.length;
+            }
+
+            function writeUint32(val) {
+                view.setUint32(offset, val, true);
+                offset += 4;
+            }
+
+            function writeUint16(val) {
+                view.setUint16(offset, val, true);
+                offset += 2;
+            }
+
+            writeString('RIFF');
+            writeUint32(36 + pcmData.length * 2);
+            writeString('WAVE');
+            writeString('fmt ');
+            writeUint32(16);
+            writeUint16(1);
+            writeUint16(1);
+            writeUint32(sampleRate);
+            writeUint32(sampleRate * 2);
+            writeUint16(2);
+            writeUint16(16);
+            writeString('data');
+            writeUint32(pcmData.length * 2);
+
+            for (let i = 0; i < pcmData.length; i++) {
+                view.setInt16(offset, pcmData[i], true);
+                offset += 2;
+            }
+
+            return new Blob([view], { type: 'audio/wav' });
+        }
+
+        // Función para reproducir el audio de una actividad
+        async function speakDescription(activityName) {
+            let description = descriptionsCache[activityName];
+            if (!description) {
+                await generateDescription(activityName);
+                description = descriptionsCache[activityName];
+                if (!description) {
+                    return;
+                }
+            }
+            
+            const fullText = `Habla con un tono amigable y un acento neutro español de España. El título es ${activityName}. La descripción es: ${description}`;
+
+            try {
+                const payload = {
+                    contents: [{ parts: [{ text: fullText }] }],
+                    generationConfig: {
+                        responseModalities: ["AUDIO"],
+                        speechConfig: {
+                            voiceConfig: {
+                                prebuiltVoiceConfig: { voiceName: "Zubenelgenubi" }
+                            }
+                        }
+                    },
+                    model: "gemini-2.5-flash-preview-tts"
+                };
+
+                const response = await fetch(API_URL_AUDIO, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Error en la solicitud de audio: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                const part = result?.candidates?.[0]?.content?.parts?.[0];
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType;
+
+                if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                    const sampleRate = parseInt(mimeType.match(/rate=(\d+)/)[1], 10);
+                    const pcmData = Uint8Array.from(atob(audioData), c => c.charCodeAt(0));
+                    const pcm16 = new Int16Array(pcmData.buffer);
+
+                    const wavBlob = pcmToWav(pcm16, sampleRate);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+                    const audio = new Audio(audioUrl);
+                    audio.play();
+                } else {
+                    throw new Error("Datos de audio no válidos en la respuesta.");
+                }
+            } catch (error) {
+                console.error("Error al reproducir audio:", error);
+                showModal(activityName, 'Error al reproducir el audio. Intenta de nuevo más tarde.');
+            }
+        }
+    </script>
+</body>
+</html>
+
